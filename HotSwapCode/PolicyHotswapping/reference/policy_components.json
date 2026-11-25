@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "feature_extractors": [
+    "starter",
+    "shield_context",
+    "agrobot_additional",
+    "champion_composition",
+    "map_context",
+    "cooperative_farming",
+    "fbot"
+  ],
+  "critic_feature_extractors": [
+    "auto"
+  ],
+  "output_macros": [
+    "starter:recall",
+    "agrobot_merged:attack_enemy",
+    "starter:attack_camp",
+    "starter:bank",
+    "starter:farm",
+    "starter:wait",
+    "starter:buy_items",
+    "starter_test:shield_ally",
+    "agrobot_merged:agro_place_scout_ward",
+    "agrobot_merged:agro_follow_shared_target",
+    "agrobot_merged:agro_patrol_altars",
+    "agrobot_merged:agro_heal_ally",
+    "agrobot_merged:agro_offensive_abilities",
+    "shard_shop:buy_strength_shard",
+    "shard_shop:buy_focus_shard",
+    "shard_shop:buy_health_shard",
+    "shard_shop:buy_altar_lock",
+    "farm_abilities:farm_safe",
+    "farm_abilities:farm_high_value",
+    "farm_abilities:use_ability_1",
+    "farm_abilities:use_ability_2",
+    "cooperative_farming:farm_together",
+    "cooperative_farming:farm_dispersed",
+    "fbot:fbot_assemble",
+    "fbot:fbot_travel_to_camp",
+    "fbot:fbot_clear_camp",
+    "fbot:fbot_capture_camp",
+    "fbot:fbot_escort_to_altar",
+    "fbot:fbot_retreat",
+    "fbot:fbot_shop_role",
+    "fbot:fbot_guard_squad"
+  ],
+  "registry_paths": [
+    "opponentPolicies/ppo/agrobot_ports.json",
+    "opponentPolicies/ppo/champion_shop_ports.json",
+    "opponentPolicies/ppo/farm_ability_ports.json",
+    "opponentPolicies/ppo/map_context_ports.json",
+    "opponentPolicies/ppo/cooperative_farming_ports.json",
+    "opponentPolicies/ppo/fbot_ports.json"
+  ]
+}

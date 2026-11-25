@@ -1,0 +1,8 @@
+train_envs:
+  coin_game: {num_agents: 2, steps: 32}
+  gift: {num_agents: 5, steps: 32}
+heldout_envs:
+  clean_up: {num_agents: 7, steps: 32}
+ppo: {num_envs: 8, total_timesteps: 2048, num_minibatches: 2}
+es: {population: 4, seeds: 1, lane_batch: 2, eval_every: 1, eval_seeds: 1, final_eval_seeds: 1, baseline_seeds: 1, max_hours: 0.2, iterations: 2}
+out_dir: runs/multi_smoke

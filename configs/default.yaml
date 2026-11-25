@@ -1,0 +1,3 @@
+# Defaults live in rewardopt/config.py; override here or with key=value on the CLI.
+outer:
+  out_dir: runs/outer

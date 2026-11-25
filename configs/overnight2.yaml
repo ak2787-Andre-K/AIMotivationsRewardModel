@@ -1,0 +1,7 @@
+# Second overnight run: named-feature (hotswap-style) reward transformer.
+# Train: coin_game, harvest_common_open, coop_mining, mushrooms.  Held out: gift.
+es:
+  lane_batch: 4
+  max_hours: 9.0
+  eval_every: 4
+out_dir: runs/overnight2

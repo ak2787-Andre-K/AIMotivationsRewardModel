@@ -1,0 +1,90 @@
+{
+  "snapshot_date": "2026-10-21",
+  "description": "Local working-tree snapshot; does not track subsequent source changes.",
+  "extractions": [
+    {
+      "source": "GYM/PPO copy.py",
+      "destination": "projectors.py",
+      "source_sha256": "f3ec9237390988c9f029cfbcaf17e3bd2ea66997dad99d98621ff2febc3a2ad3",
+      "nodes": [
+        {
+          "name": "symlog",
+          "start_line": 28,
+          "end_line": 31
+        },
+        {
+          "name": "_macro_ids",
+          "start_line": 49,
+          "end_line": 55
+        },
+        {
+          "name": "_replace_optimizer_parameter",
+          "start_line": 58,
+          "end_line": 68
+        },
+        {
+          "name": "OutputEmbeddingProjector",
+          "start_line": 71,
+          "end_line": 132
+        },
+        {
+          "name": "InputEmbeddingProjector",
+          "start_line": 139,
+          "end_line": 348
+        }
+      ]
+    }
+  ],
+  "copies": [
+    {
+      "source": "GYM/macro_warmup.py",
+      "destination": "macro_warmup.py",
+      "sha256": "2a8672c826536f24b03cdb2eb58251b792f40178e70077178002be8cd4de5639"
+    },
+    {
+      "source": "GYM/PPO copy.py",
+      "destination": "reference/PPO copy.py",
+      "sha256": "f3ec9237390988c9f029cfbcaf17e3bd2ea66997dad99d98621ff2febc3a2ad3"
+    },
+    {
+      "source": "GYM/component_workflow.py",
+      "destination": "reference/component_workflow.py",
+      "sha256": "a8f0dc38f873a9f0f6c26fec9bdac9beacd40adefe9050f08bbcaf8ba4aef587"
+    },
+    {
+      "source": "GYM/swap_policy.py",
+      "destination": "reference/swap_policy.py",
+      "sha256": "2458e1d298811711f2cf800e93262f282b936dbaa1a7bb891a90ed7775c767e0"
+    },
+    {
+      "source": "GYM/starter_vs_starter_ppo.py",
+      "destination": "reference/starter_vs_starter_ppo.py",
+      "sha256": "261d877c8fc5b380449cdaee79bb10336f02c064376305b63f142675edcb28fe"
+    },
+    {
+      "source": "GYM/checkpoints.py",
+      "destination": "reference/checkpoints.py",
+      "sha256": "f8affb25410f42801155220aea32b631cf53a16fd8b6671faf4af58d6cea02fa"
+    },
+    {
+      "source": "GYM/training_design.py",
+      "destination": "reference/training_design.py",
+      "sha256": "2a51af976d726305af22d760dce101ad1b917935482a1ba726a1288d2f84c4c4"
+    },
+    {
+      "source": "GYM/policy_components.py",
+      "destination": "reference/policy_components.py",
+      "sha256": "0ef4e2d65531ec1db97a1bb04d3467ab70cd2805ec01b4710e063a4567235fd7"
+    },
+    {
+      "source": "GYM/policy_components.json",
+      "destination": "reference/policy_components.json",
+      "sha256": "3a6056ab6db72be910a0d6f4d29dc6e58d46a3b162f4fce92751aeb048dbe2e9"
+    },
+    {
+      "source": "GYM/hotswapping.md",
+      "destination": "reference/hotswapping.md",
+      "sha256": "df2036cb1373793ce53ef85709347887cd8c403d5c897f7d8e5f16352c3d95ea"
+    }
+  ]
+}

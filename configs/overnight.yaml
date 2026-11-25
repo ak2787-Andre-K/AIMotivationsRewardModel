@@ -1,0 +1,12 @@
+# Overnight run: train reward transformer on 6 SocialJax envs, hold out clean_up.
+# Sized for a 12 GB GPU; see scripts/calibrate_multi.py to re-time after changing anything.
+ppo:
+  num_envs: 64
+  total_timesteps: 2000000
+es:
+  population: 12
+  seeds: 1
+  lane_batch: 4
+  max_hours: 9.0
+  eval_every: 5
+out_dir: runs/overnight

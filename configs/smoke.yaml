@@ -1,0 +1,14 @@
+inner:
+  num_envs: 8
+  num_steps: 16
+  total_timesteps: 2048
+  num_minibatches: 2
+  env_kwargs: {num_agents: 2, num_inner_steps: 64, cnn: false, shared_rewards: false, jit: true}
+outer:
+  iterations: 2
+  population: 4
+  seeds: 1
+  lane_batch: 2
+  eval_envs: 4
+  eval_steps: 60
+  out_dir: runs/smoke
