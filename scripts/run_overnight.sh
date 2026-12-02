@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.."
 OUT=${OUT:-runs/overnight2}; mkdir -p "$OUT"; rm -f "$OUT/STOP"
 export PYTHONPATH="${SOCIALJAX_PATH:-$HOME/third_party/SocialJax}:$PWD"
 PY="${PY:-$HOME/.venv/bin/python}"
-setsid nohup bash -c '
+INHIBIT=""; command -v systemd-inhibit >/dev/null && INHIBIT="systemd-inhibit --what=sleep:idle --who=rewardopt --why=overnight-training --mode=block"
+setsid nohup $INHIBIT bash -c '
   for attempt in 1 2 3 4 5; do
     [ -f '"$OUT"'/STOP ] && break
     '"$PY"' scripts/run_multi.py --config ${CONFIG:-configs/overnight2.yaml} "$@" >> '"$OUT"'/stdout.log 2>&1 && break

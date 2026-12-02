@@ -96,7 +96,7 @@ def run(cfg: MultiConfig):
     if cfg.jax_cache_dir:
         jax.config.update("jax_compilation_cache_dir", cfg.jax_cache_dir)
         jax.config.update("jax_persistent_cache_min_compile_time_secs", 5)
-    t_start = time.time()
+    t_start = time.monotonic()
     pipe = MultiPipeline(cfg)
     D = pipe.theta0.shape[0]
     print(f"registry: {pipe.reg.describe()}", flush=True)
@@ -128,10 +128,10 @@ def run(cfg: MultiConfig):
         return out
 
     if baseline is None:
-        t = time.time()
+        t = time.monotonic()
         b = eval_theta(theta, ec.baseline_seeds, "baseline", reward_on=0.0)
         baseline = {k: v[0] for k, v in b.items()}
-        print(f"baseline (true reward only) welfare/step, {time.time()-t:.0f}s: {baseline}", flush=True)
+        print(f"baseline (true reward only) welfare/step, {time.monotonic()-t:.0f}s: {baseline}", flush=True)
 
     @jax.jit
     def es_grad(eps, fitness):
@@ -139,7 +139,7 @@ def run(cfg: MultiConfig):
         return ((w[:half] - w[half:])[:, None] * eps).sum(0) / (2 * half * ec.sigma)
 
     for it in range(it0, ec.iterations):
-        t_it = time.time()
+        t_it = time.monotonic()
         k_eps = jax.random.fold_in(base_key, it)
         eps = jax.random.normal(k_eps, (half, D))
         cands = jnp.concatenate([theta + ec.sigma * eps, theta - ec.sigma * eps])      # (P, D)
@@ -160,11 +160,11 @@ def run(cfg: MultiConfig):
         if not bool(jnp.isfinite(theta).all()):
             raise FloatingPointError("theta became non-finite")
 
-        rec = dict(iter=it, sec=round(time.time() - t_it, 1), hours=round((time.time() - t_start) / 3600, 2),
+        rec = dict(iter=it, sec=round(time.monotonic() - t_it, 1), hours=round((time.monotonic() - t_start) / 3600, 2),
                    fitness_max=float(fitness.max()), theta_norm=float(jnp.linalg.norm(theta)),
                    pop_welfare={k: v[0] for k, v in raw.items()}, pop_welfare_std={k: v[1] for k, v in raw.items()},
                    pop_learned={k: v[2] for k, v in raw.items()})
-        last = ((time.time() - t_start) / 3600 > ec.max_hours or it == ec.iterations - 1
+        last = ((time.monotonic() - t_start) / 3600 > ec.max_hours or it == ec.iterations - 1
                 or os.path.exists(os.path.join(cfg.out_dir, "STOP")))
         if it % ec.eval_every == 0 or last:
             ev = eval_theta(theta, ec.final_eval_seeds if last else ec.eval_seeds, "theta")
@@ -177,7 +177,7 @@ def run(cfg: MultiConfig):
         logf.write(json.dumps(rec) + "\n"); logf.flush()
         print(json.dumps(rec), flush=True)
         save_ckpt(ckpt_path, dict(theta=theta, opt_state=opt_state, it=it, baseline=baseline,
-                                    elapsed=time.time() - t_start))
+                                    elapsed=time.monotonic() - t_start))
         if it % ec.ckpt_every_keep == 0:
             np.savez(os.path.join(cfg.out_dir, f"theta_{it:05d}.npz"), theta=np.asarray(theta))
         if last:

@@ -1,0 +1,11 @@
+# Second fold: hold out Commons Harvest Open (paper env, most channel names shared with training envs).
+train_envs:
+  coin_game: {num_agents: 2, steps: 256}
+  coop_mining: {num_agents: 6, steps: 256}
+  mushrooms: {num_agents: 5, steps: 256}
+  gift: {num_agents: 5, steps: 256}
+heldout_envs:
+  harvest_common_open: {num_agents: 7, steps: 256}
+es:
+  max_hours: 7.0
+out_dir: runs/full_ho_harvest

@@ -1,0 +1,5 @@
+# Full run: pretrain policies on true reward -> outer ES on reward model with per-env heads -> held-out env.
+# Train: coin_game, harvest_common_open, coop_mining, mushrooms.  Held out: gift.
+es:
+  max_hours: 7.0
+out_dir: runs/full
