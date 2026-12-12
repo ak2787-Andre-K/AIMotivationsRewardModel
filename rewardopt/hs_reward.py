@@ -34,14 +34,15 @@ class Trunk(nn.Module):
 
     @nn.compact
     def __call__(self, x, a_emb, rew):
-        """x (B,T,11,11,proj) head-projected obs, a_emb (B,T,d) head action rows, rew (B,T) own true reward."""
+        """x (B,T,11,11,proj) head-projected obs, a_emb (B,T,d) head action rows, rew (B,T) own true reward or (B,T,2) own + others' mean."""
         B, T, H, W, _ = x.shape
         x = nn.relu(x).reshape(B * T, H, W, self.proj)
         x = nn.relu(nn.Conv(self.conv, (3, 3), padding="SAME")(x))
         x = jnp.pad(x, ((0, 0), (0, 1), (0, 1), (0, 0)))
         x = x.reshape(B * T, 4, 3, 4, 3, self.conv).mean((2, 4)).reshape(B, T, -1)
         r = jnp.sign(rew) * jnp.log1p(jnp.abs(rew))
-        tok = nn.Dense(self.d)(x) + a_emb + nn.Dense(self.d)(r[..., None]) + posenc(T, self.d)[None]
+        r = r[..., None] if r.ndim == 2 else r                  # (B,T,k): own reward [+ others' mean]
+        tok = nn.Dense(self.d)(x) + a_emb + nn.Dense(self.d)(r) + posenc(T, self.d)[None]
         idx = jnp.arange(T)
         mask = idx[None, :] <= idx[:, None] + self.lookahead
         for _ in range(self.layers):
@@ -66,7 +67,8 @@ class RewardModel:
             self.specs[env], self.bufs[env] = spec, buf
             shared = shared or dict(Q=p["Q"], Qg=p["Qg"], gb=p["gb"])
             heads[env] = dict(E=p["E"], A=jax.random.normal(jax.random.fold_in(k, 1), (na, self.rc.d)) * 0.3)
-        trunk = self.trunk.init(kt, jnp.zeros((1, 8, 11, 11, self.rc.proj)), jnp.zeros((1, 8, self.rc.d)), jnp.zeros((1, 8)))
+        trunk = self.trunk.init(kt, jnp.zeros((1, 8, 11, 11, self.rc.proj)), jnp.zeros((1, 8, self.rc.d)),
+                                 jnp.zeros((1, 8, 2)) if self.rc.team_input else jnp.zeros((1, 8)))
         return dict(trunk=trunk, shared=shared, heads=heads)
 
     def _seq(self, spec, buf, rp, obs, act, rew):
@@ -74,11 +76,13 @@ class RewardModel:
         x = hs.encode(spec, dict(rp["shared"], E=rp["head"]["E"]), buf, obs)
         return self.trunk.apply(rp["trunk"], x, rp["head"]["A"][act], rew)
 
-    def chunked(self, spec, buf, rp, obs, act, rew, chunk):
+    def chunked(self, spec, buf, rp, obs, act, rew, chunk, remat=False):
         B = obs.shape[0]
         assert B % chunk == 0
         sp = lambda x: x.reshape((B // chunk, chunk) + x.shape[1:])
-        out = jax.lax.map(lambda a: self._seq(spec, buf, rp, *a), (sp(obs), sp(act), sp(rew)))
+        f = lambda a: self._seq(spec, buf, rp, *a)
+        f = jax.checkpoint(f) if remat else f                  # recompute activations in the backward pass
+        out = jax.lax.map(f, (sp(obs), sp(act), sp(rew)))
         return out.reshape(B, -1)
 
     def hot_swap_head(self, env, shared, donor_heads):

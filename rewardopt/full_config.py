@@ -47,6 +47,7 @@ class RewardConfig:
     heads: int = 2
     scale: float = 0.3    # |learned reward| <= scale per step
     lookahead: int = 1
+    team_input: bool = False   # also feed the mean reward of the other agents (per step) to the model
 
 
 @dataclass
@@ -77,6 +78,20 @@ class HeldoutConfig:
 
 
 @dataclass
+class PUConfig:
+    """Per-update REINFORCE outer loop (rewardopt/pu_reinforce.py)."""
+    K: int = 1                    # return of update k = metric K updates later minus metric at update k
+    sigma: float = 0.1            # std of the Gaussian reward samples around the model's mean
+    lr: float = 0.002
+    streams: int = 4              # parallel post-training runs per env (leave-one-out baseline)
+    metric: str = "coop"          # coop | welfare  (coop falls back to welfare for envs without a definition)
+    rounds: int = 100000
+    max_hours: float = 8.0
+    eval_every: int = 5
+    eval_seeds: int = 4
+
+
+@dataclass
 class FullConfig:
     train_envs: EnvTable = field(default_factory=_train_envs)
     heldout_envs: EnvTable = field(default_factory=_heldout_envs)
@@ -86,6 +101,8 @@ class FullConfig:
     reward: RewardConfig = field(default_factory=RewardConfig)
     es: ESConfig = field(default_factory=ESConfig)
     heldout: HeldoutConfig = field(default_factory=HeldoutConfig)
+    pu: PUConfig = field(default_factory=PUConfig)
+    outer_method: str = "es"     # es | pu
     seed: int = 0
     out_dir: str = "runs/full"
     jax_cache_dir: str = ".jax_cache"

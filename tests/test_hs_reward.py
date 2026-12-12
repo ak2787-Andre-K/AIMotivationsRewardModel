@@ -62,3 +62,16 @@ class HeadTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_team_input_shapes():
+    import jax, jax.numpy as jnp
+    from rewardopt.full_config import RewardConfig
+    from rewardopt.hs_reward import RewardModel
+    rc = RewardConfig(team_input=True)
+    rm = RewardModel(rc, {"coin_game": (14, 8)})
+    p = rm.init(jax.random.PRNGKey(0), ["coin_game"])
+    rp = dict(trunk=p["trunk"], shared=p["shared"], head=p["heads"]["coin_game"])
+    obs = jnp.ones((4, 8, 11, 11, 14)); act = jnp.zeros((4, 8), jnp.int32)
+    out = rm.chunked(rm.specs["coin_game"], rm.bufs["coin_game"], rp, obs, act, jnp.ones((4, 8, 2)), 2)
+    assert out.shape == (4, 8)

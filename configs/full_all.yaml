@@ -1,0 +1,19 @@
+# All grid SocialJax envs for training except the held-out one (harvest_common_open).
+# lb_foraging excluded (flat-vector obs); harvest_common_closed is not registered in SocialJax.
+train_envs:
+  coin_game: {num_agents: 2, steps: 256}
+  coop_mining: {num_agents: 6, steps: 256}
+  mushrooms: {num_agents: 5, steps: 256}
+  gift: {num_agents: 5, steps: 256}
+  clean_up: {num_agents: 7, steps: 256}
+  territory_open: {num_agents: 9, steps: 256}
+  pd_arena: {num_agents: 4, steps: 256}
+heldout_envs:
+  harvest_common_open: {num_agents: 7, steps: 256}
+reward:
+  team_input: true
+es:
+  max_hours: 8.0
+  population: 24
+  seeds: 2
+out_dir: runs/full_all

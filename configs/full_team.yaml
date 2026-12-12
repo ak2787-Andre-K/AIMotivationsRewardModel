@@ -1,0 +1,15 @@
+# Held out harvest_common_open. Reward model also sees the other agents' mean reward; less noisy ES.
+train_envs:
+  coin_game: {num_agents: 2, steps: 256}
+  coop_mining: {num_agents: 6, steps: 256}
+  mushrooms: {num_agents: 5, steps: 256}
+  gift: {num_agents: 5, steps: 256}
+heldout_envs:
+  harvest_common_open: {num_agents: 7, steps: 256}
+reward:
+  team_input: true
+es:
+  max_hours: 8.0
+  population: 24
+  seeds: 2
+out_dir: runs/full_team

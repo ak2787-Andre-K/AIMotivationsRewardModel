@@ -4,9 +4,11 @@ Channels/actions are keyed by NAME (as in PolicyHotswapping's append-only regist
 "wall" or "turn_left" means the same row in every env. Names appearing only in held-out envs
 are 'extra': they get no trainable rows and are hot-swapped in as zero embeddings.
 
-ASSUMPTIONS (not verified per env): obs channels = [Items minus 'empty'] + tail, and for envs
-with a 10-channel tail the tail order is the one documented in coin_game.combine_channels
-(self, other, 4 orientation, pickup, 2 inventory, frozen). coop_mining / pd_arena tails differ
+Obs channels = [Items minus 'empty'] + tail. For envs with a 10-channel tail the order is the one
+documented in coin_game.combine_channels (self, other, 4 orientation, pickup, 2 inventory, frozen);
+checked empirically for coin_game, harvest_common_open, mushrooms, gift, clean_up, territory_open
+(exactly one 'self' cell per agent; orientation one-hot exactly on 'other' cells).
+lb_foraging is NOT supported: its observation is a flat vector, not an 11x11 grid. coop_mining / pd_arena tails differ
 and stay env-private. Action aliases (coop_mining step_left->left, ...) are a guess.
 """
 import importlib
@@ -18,6 +20,7 @@ ENV_MODULES = {
     "coin_game": "coin_game.coin_game", "harvest_common_open": "common_harvest.harvest_open",
     "coop_mining": "coop_mining.coop_mining", "gift": "gift.gift", "mushrooms": "mushrooms.mushrooms",
     "clean_up": "cleanup.clean_up", "pd_arena": "pd_arena.pd_arena",
+    "territory_open": "territory.territory_env",
 }
 TAIL10 = ["self", "other", "dir0", "dir1", "dir2", "dir3", "pickup", "inv0", "inv1", "frozen"]
 ACTION_ALIAS = {"step_left": "left", "step_right": "right", "forward": "up", "backward": "down",

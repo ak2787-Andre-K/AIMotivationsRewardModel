@@ -22,6 +22,10 @@ if args.stage in ("all", "pretrain"):
     F.pretrain()
 F.load_pretrained()
 if args.stage in ("all", "outer"):
-    F.outer()
+    if cfg.outer_method == "pu":
+        from rewardopt.pu_reinforce import PerUpdateReinforce
+        PerUpdateReinforce(F).train()
+    else:
+        F.outer()
 if args.stage in ("all", "heldout"):
     F.heldout()

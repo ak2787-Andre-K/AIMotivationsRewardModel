@@ -108,7 +108,7 @@ class Full:
             spec, buf = spec or self.rm.specs[env], buf or self.rm.bufs[env]
             E = self.cfg.post.num_envs
             rf = override or (lambda rp, o, a, r: self.rm.chunked(spec, rp.get("buf", buf), rp, o, a, r, E))
-            train = make_train(self.cfg.ppo, self.cfg.post, self.envs[env], self.pol[env], rf, self.steps(env), E)
+            train = make_train(self.cfg.ppo, self.cfg.post, self.envs[env], self.pol[env], rf, self.steps(env), E, self.cfg.reward.team_input)
             lane = self.cfg.es.lane_batch
             def run(rngs, thetas, on, init, fixed):
                 f = lambda a: train(a[0], build_rp(a[1], fixed), on, init)[1]
@@ -263,7 +263,7 @@ class Full:
             c = float(np.mean(list(rows[-1]["pop_learned"].values())))             # mean learned reward/step on train envs
             arms[f"constant_shaping_control(c={c:+.3f})"] = np.asarray(self.welfare(
                 env, "const", lambda th, fx: {}, jnp.zeros((hc.seeds, 1)), keys, 1.0, None, spec_t, buf_t,
-                override=lambda rp, o, a, r, c=c: jnp.full(r.shape, c))[0])
+                override=lambda rp, o, a, r, c=c: jnp.full(r.shape[:2], c))[0])
             th_x = jax.random.normal(jax.random.PRNGKey(cfg.seed + 55), theta.shape) * (jnp.linalg.norm(theta) / jnp.sqrt(theta.shape[0]))
             px = self.unravel(th_x)
             head_x, spec_x, buf_x = self.rm.hot_swap_head(env, px["shared"], px["heads"])

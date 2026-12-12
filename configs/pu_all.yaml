@@ -1,0 +1,21 @@
+# Per-update REINFORCE outer loop on all grid SocialJax envs except the held-out harvest_common_open.
+train_envs:
+  coin_game: {num_agents: 2, steps: 256}
+  coop_mining: {num_agents: 6, steps: 256}
+  mushrooms: {num_agents: 5, steps: 256}
+  gift: {num_agents: 5, steps: 256}
+  clean_up: {num_agents: 7, steps: 256}
+  territory_open: {num_agents: 9, steps: 256}
+  pd_arena: {num_agents: 4, steps: 256}
+heldout_envs:
+  harvest_common_open: {num_agents: 7, steps: 256}
+reward:
+  team_input: true
+outer_method: pu
+pu:
+  K: 1
+  sigma: 0.1
+  streams: 4
+  metric: coop
+  max_hours: 8.0
+out_dir: runs/full_all

@@ -24,7 +24,7 @@ class Transition(NamedTuple):
     true_r: jnp.ndarray
 
 
-def make_train(ppo, ph, env, policy, reward_fn, T: int, E: int):
+def make_train(ppo, ph, env, policy, reward_fn, T: int, E: int, team_input: bool = False):
     A = env.num_agents
     B = E * A
     num_updates = max(1, ph.steps // (T * E))
@@ -64,7 +64,12 @@ def make_train(ppo, ph, env, policy, reward_fn, T: int, E: int):
                 learned = jnp.zeros_like(traj.true_r)
             else:
                 seq = lambda x: jnp.swapaxes(x, 0, 1)
-                learned = reward_fn(rp, seq(traj.obs), seq(traj.action), seq(traj.true_r)).T
+                rew_in = seq(traj.true_r)                                    # (B,T) own true reward
+                if team_input:                                                # + mean of the OTHER agents' rewards
+                    rr = rew_in.reshape(E, A, -1)
+                    others = ((rr.sum(1, keepdims=True) - rr) / max(A - 1, 1)).reshape(B, -1)
+                    rew_in = jnp.stack([rew_in, others], -1)                  # (B,T,2)
+                learned = reward_fn(rp, seq(traj.obs), seq(traj.action), rew_in).T
             reward = ppo.true_weight * traj.true_r + reward_on * learned
             _, last_val = ts.apply_fn(ts.params, prep(obs))
 
